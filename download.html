@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Download KICHS Student App</title>
+<style>
+:root{color-scheme:dark;--gold:#e4b84f;--bg:#101827;--card:#19263a;--muted:#b9c4d4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#243651,var(--bg) 60%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+main{width:min(100%,440px);padding:30px 24px;border:1px solid #3a4960;border-radius:24px;background:rgba(25,38,58,.96);text-align:center;box-shadow:0 18px 60px #0006}
+.logo{width:76px;height:76px;margin:0 auto 18px;border-radius:20px;background:var(--gold);display:grid;place-items:center;color:#152238;font-weight:900;font-size:24px;letter-spacing:-2px}
+.kicker{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px}
+h1{font-size:27px;line-height:1.15;margin:10px 0}p{color:var(--muted);line-height:1.55}
+.version{display:inline-block;margin:8px 0 18px;padding:6px 12px;border:1px solid #63718a;border-radius:99px;font-size:13px;color:#fff}
+a.button{display:block;margin:16px 0 10px;padding:16px 20px;border-radius:13px;background:var(--gold);color:#182235;text-decoration:none;font-weight:850;font-size:16px}
+.small{font-size:12px;color:#9eacc0}.status{min-height:24px;color:var(--gold);font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="logo" aria-label="KICHS">KICHS</div>
+<div class="kicker">KIRYOKYA COLLEGE OF HEALTH SCIENCES</div>
+<h1>KICHS Student App</h1>
+<div class="version">Latest version · 2.0.5</div>
+<p>Your college, connected. The app download should start automatically. If it does not, tap the button below.</p>
+<a class="button" id="download" href="https://github.com/nasime-ent/Admin-pannel-/releases/download/v2.0.5/app-debug.apk" download>⬇ Download KICHS App</a>
+<div class="status" id="status" role="status" aria-live="polite">Preparing your download…</div>
+<p class="small">After downloading, open the APK file and follow your phone's installation instructions. Android may ask you to allow installation from your browser.</p>
+<p class="small">Nasime Digital Technologies · To serve and save lives</p>
+</main>
+<script>
+(function(){
+ const link=document.getElementById('download');
+ const status=document.getElementById('status');
+ // Try once on page load. Browsers that block automatic downloads can use the visible button.
+ window.addEventListener('load',function(){
+   setTimeout(function(){
+     status.textContent='Starting download… If nothing happens, tap Download KICHS App.';
+     link.click();
+   },650);
+ });
+ link.addEventListener('click',function(){status.textContent='Your download is being opened. Check your browser downloads.';});
+})();
+</script>
+</body>
+</html>
