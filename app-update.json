@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "2.0.4",
+  "versionCode": 7,
+  "versionName": "2.0.5",
   "downloadUrl": "https://github.com/nasime-ent/Admin-pannel-/releases/latest",
-  "releaseNotes": "Improved loading performance, reduced background activity, lazy-loaded the Admin Panel, and connected the app to the permanent KICHS website."
+  "releaseNotes": "Final stability release. Preserves the existing working sign-in system and current KICHS student and admin features, with the latest Android display, theme, fingerprint, and performance improvements."
 }
