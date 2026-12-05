@@ -127,51 +127,72 @@ public class MainActivity extends FragmentActivity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         webView.setWebViewClient(new WebViewClient() {
-            // Open external app links (WhatsApp, phone, email) outside the WebView.
-            // Keep ordinary HTTP(S) pages inside the KICHS app.
+            // Keep normal website navigation inside the app, but hand off Maps,
+            // WhatsApp, phone and email links to Android's matching applications.
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleKichsExternalLink(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return handleKichsExternalLink(request == null ? null : request.getUrl().toString());
+            }
+
+            private boolean handleKichsExternalLink(String url) {
                 if (url == null) return false;
                 String lowerUrl = url.toLowerCase();
-                // Blob/data URLs are internal pages and downloads created by the
-                // KICHS website. Keep them inside WebView; never send them to an
-                // external app handler (which previously showed the WhatsApp error).
                 if (lowerUrl.startsWith("blob:") || lowerUrl.startsWith("data:")
-                        || lowerUrl.equals("about:blank")) {
+                        || lowerUrl.equals("about:blank")) return false;
+
+                Uri target = Uri.parse(url);
+                String host = target.getHost() == null ? "" : target.getHost().toLowerCase();
+                boolean isWhatsApp = lowerUrl.startsWith("whatsapp:")
+                        || host.equals("wa.me") || host.endsWith(".whatsapp.com")
+                        || host.equals("whatsapp.com");
+                boolean isMaps = host.equals("maps.app.goo.gl")
+                        || host.equals("maps.google.com")
+                        || host.equals("google.com") && target.getPath() != null
+                            && target.getPath().toLowerCase().startsWith("/maps")
+                        || host.equals("www.google.com") && target.getPath() != null
+                            && target.getPath().toLowerCase().startsWith("/maps");
+
+                boolean isPhoneOrEmail = lowerUrl.startsWith("tel:")
+                        || lowerUrl.startsWith("mailto:");
+                // Only route known external-app links. Other HTTPS pages stay in WebView.
+                if (!isWhatsApp && !isMaps && !isPhoneOrEmail
+                        && !(!lowerUrl.startsWith("http://") && !lowerUrl.startsWith("https://"))) {
                     return false;
                 }
-                if (lowerUrl.startsWith("http://") || lowerUrl.startsWith("https://")) {
+                if (!isWhatsApp && !isMaps && !isPhoneOrEmail
+                        && (lowerUrl.startsWith("http://") || lowerUrl.startsWith("https://"))) {
                     return false;
                 }
+
                 try {
-                    Uri target = Uri.parse(url);
                     Intent externalIntent = new Intent(Intent.ACTION_VIEW, target);
-                    externalIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(externalIntent);
                     return true;
                 } catch (Exception firstError) {
-                    // WhatsApp may not be installed or may not register its custom
-                    // URL scheme. Fall back to the standard HTTPS click-to-chat URL.
-                    if (lowerUrl.startsWith("whatsapp://send")) {
+                    if (isWhatsApp && lowerUrl.startsWith("whatsapp://send")) {
                         try {
-                            Uri original = Uri.parse(url);
-                            String phone = original.getQueryParameter("phone");
-                            String message = original.getQueryParameter("text");
+                            String phone = target.getQueryParameter("phone");
+                            String message = target.getQueryParameter("text");
                             if (phone != null && !phone.trim().isEmpty()) {
                                 Uri.Builder fallback = Uri.parse("https://wa.me/" + phone.replaceAll("[^0-9]", ""))
                                         .buildUpon();
                                 if (message != null) fallback.appendQueryParameter("text", message);
-                                Intent browserIntent = new Intent(Intent.ACTION_VIEW, fallback.build());
-                                startActivity(browserIntent);
+                                startActivity(new Intent(Intent.ACTION_VIEW, fallback.build()));
                                 return true;
                             }
-                        } catch (Exception ignored) {
-                            // Show the user a clear message below.
-                        }
+                        } catch (Exception ignored) { }
                     }
-                    Toast.makeText(MainActivity.this,
-                            "Unable to open this contact link. Please install or update WhatsApp.",
-                            Toast.LENGTH_LONG).show();
+                    String message = isWhatsApp
+                            ? "Unable to open WhatsApp. Please install or update WhatsApp."
+                            : isMaps
+                                ? "Unable to open Google Maps. Please check that a browser or Maps app is available."
+                                : "Unable to open this link. Please check that a suitable app is installed.";
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
                     return true;
                 }
             }
