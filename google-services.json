@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "495033671051",
+    "project_id": "kichs-app",
+    "storage_bucket": "kichs-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:495033671051:android:4d65773feabf4c18e0e38e",
+        "android_client_info": {
+          "package_name": "ug.ac.kichs.student"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9i4v7JRTh_SgP2mKiimkE2H2PRo2pJSU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
