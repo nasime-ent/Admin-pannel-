@@ -38,6 +38,30 @@ jobs:
           test -f extracted/KICHS_Android_Complete_Project/android/settings.gradle
           test -f extracted/KICHS_Android_Complete_Project/android/app/build.gradle
 
+      - name: Install Firebase Android configuration
+        run: |
+          set -e
+          FIREBASE_CONFIG="google-services.json"
+          ANDROID_APP_DIR="extracted/KICHS_Android_Complete_Project/android/app"
+          test -s "$FIREBASE_CONFIG"
+          mkdir -p "$ANDROID_APP_DIR"
+          cp "$FIREBASE_CONFIG" "$ANDROID_APP_DIR/google-services.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("extracted/KICHS_Android_Complete_Project/android/app/google-services.json").read_text(encoding="utf-8"))
+          clients = config.get("client", [])
+          if not clients:
+              raise SystemExit("Firebase configuration has no Android client.")
+          package_names = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in clients
+          ]
+          if "ug.ac.kichs.student" not in package_names:
+              raise SystemExit("Firebase config does not contain package ug.ac.kichs.student.")
+          print("Firebase configuration copied and Android package verified.")
+          PY
+
       - name: Configure Android system Light and Dark theme
         run: |
           python3 - <<'PY'
